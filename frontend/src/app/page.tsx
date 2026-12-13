@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -29,6 +30,11 @@ export default function Home() {
         <CardContent className="space-y-2">
           <p>Backend: <strong>{backend}</strong></p>
           <p>AI service: <strong>{ai}</strong></p>
+          <p className="pt-2 text-sm">
+            <Link href="/login" className="underline">Log in</Link>
+            {" · "}
+            <Link href="/register" className="underline">Register</Link>
+          </p>
         </CardContent>
       </Card>
     </main>
