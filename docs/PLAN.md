@@ -36,19 +36,20 @@ The spec's suggested order (section 12) has two problems, so this plan uses the 
 | File | Phase | Contents |
 |---|---|---|
 | `V1__init.sql` | 0 | users, user_roles *(done)* |
-| `V2__templates_events.sql` | 2 | event_templates, events |
-| `V3__seed_wedding_template.sql` | 2 | WEDDING template row |
-| `V4__tasks_budget_schedule.sql` | 2 | tasks, budget_items, schedule_items |
-| `V5__vendors.sql` | 2 | vendor_profiles, vendor_packages, vendor_availability (unique vendor_id+date) |
-| `V6__planners.sql` | 3 | planner_profiles, planner_requests |
-| `V7__documents_audit.sql` | 3 | documents, audit_log |
-| `V8__quotations.sql` | 3 | quotation_requests, request_messages, quotations |
-| `V9__bookings_payments.sql` | 4 | bookings, payments (+ FK vendor_availability.booking_id) |
-| `V10__notifications.sql` | 4 | notifications |
-| `V11__ai_suggestions.sql` | 5 | ai_suggestions |
-| `V12__cancellations.sql` | 6 | cancellations, cancellation_lines |
-| `V13__reviews.sql` | 6 | reviews |
-| `V14__seed_dj_party_template.sql` | 6 | DJ_PARTY template row |
+| `V2__google_sign_in.sql` | 1 | users: google_sub, password optional *(done)* |
+| `V3__templates_events.sql` | 2 | event_templates, events |
+| `V4__seed_wedding_template.sql` | 2 | WEDDING template row |
+| `V5__tasks_budget_schedule.sql` | 2 | tasks, budget_items, schedule_items |
+| `V6__vendors.sql` | 2 | vendor_profiles, vendor_packages, vendor_availability (unique vendor_id+date) |
+| `V7__planners.sql` | 3 | planner_profiles, planner_requests |
+| `V8__documents_audit.sql` | 3 | documents, audit_log |
+| `V9__quotations.sql` | 3 | quotation_requests, request_messages, quotations |
+| `V10__bookings_payments.sql` | 4 | bookings, payments (+ FK vendor_availability.booking_id) |
+| `V11__notifications.sql` | 4 | notifications |
+| `V12__ai_suggestions.sql` | 5 | ai_suggestions |
+| `V13__cancellations.sql` | 6 | cancellations, cancellation_lines |
+| `V14__reviews.sql` | 6 | reviews |
+| `V15__seed_dj_party_template.sql` | 6 | DJ_PARTY template row |
 
 **Dev-only seed data** (demo planners/vendors/events) lives in `src/main/resources/db/dev/R__dev_seed.sql` (repeatable migration). Only the `dev` profile adds `classpath:db/dev` to `spring.flyway.locations`, so it never runs in staging/production.
 
@@ -121,6 +122,8 @@ Spec: sections 4, 8, 14 (Auth), 17. Branch: `feature/auth`.
 
 ---
 
+- [x] Google sign-in for login and register (`POST /auth/google`)
+
 ## Phase 2 – Event engine & vendor marketplace (Sprints 3–4: 11 Jan – 7 Feb)
 
 Spec: sections 5.1, 5.2, 7, 12, 14 (Templates, Events, Budget, Tasks, Schedule, Vendors), 16. Branches: `feature/events`, `feature/vendors`.
@@ -128,7 +131,7 @@ Spec: sections 5.1, 5.2, 7, 12, 14 (Templates, Events, Budget, Tasks, Schedule, 
 **Goal:** a customer creates a wedding and sees its modules, starter tasks and budget; the customer finds a verified photographer free on the event date.
 
 ### 2A – Templates & events (week 1–2)
-1. [ ] `V2__templates_events.sql`; `V3__seed_wedding_template.sql` (JSON from spec 5.1)
+1. [ ] `V3__templates_events.sql`; `V4__seed_wedding_template.sql` (JSON from spec 5.1)
 2. [ ] `templates`: entity (JSONB columns mapped with Hibernate `@JdbcTypeCode(SqlTypes.JSON)` to records), `GET /templates`, `GET /templates/{category}`; admin `POST/PUT /admin/templates` with JSON validation (budget percentages sum to 100)
 3. [ ] `events`: enums `EventStatus`, `ManagementMode`; `POST /events` (customer only) — in one transaction: create event (status DRAFT→PLANNING on creation is a decision to record), generate tasks (`due_date = event_date − daysBefore`, `from_template=true`) and budget lines (`planned = budget_total × percent`)
 4. [ ] `GET /events` (owned or assigned), `GET /events/{id}`, `PATCH /events/{id}` (core fields + `extra`)
@@ -136,13 +139,13 @@ Spec: sections 5.1, 5.2, 7, 12, 14 (Templates, Events, Budget, Tasks, Schedule, 
 6. [ ] `EventStatus` transition checker (reused later by bookings/cancellations)
 
 ### 2B – Tasks, budget, schedule
-7. [ ] `V4__tasks_budget_schedule.sql`
+7. [ ] `V5__tasks_budget_schedule.sql`
 8. [ ] Tasks: `GET/POST /events/{id}/tasks`, `PATCH/DELETE /tasks/{id}`
 9. [ ] Budget: `GET/PUT /events/{id}/budget` (planned per line, totals, remaining vs `budget_total`)
 10. [ ] Schedule: `GET/POST /events/{id}/schedule`, `PATCH/DELETE /schedule/{id}` (end after start)
 
 ### 2C – Vendors
-11. [ ] `V5__vendors.sql` (unique `(vendor_id, date)` on availability)
+11. [ ] `V6__vendors.sql` (unique `(vendor_id, date)` on availability)
 12. [ ] `PUT /vendors/me` (profile), `POST/PUT/DELETE /vendors/me/packages[/{id}]`, `GET/PUT /vendors/me/availability` (vendor can set AVAILABLE/blocked; cannot touch HELD/BOOKED)
 13. [ ] `GET /vendors?category=&district=&date=&maxPrice=&page=` — verified only, excludes vendors with HELD/BOOKED on `date`, price filter on cheapest active package
 14. [ ] `GET /vendors/{id}` public profile + packages + rating
@@ -173,7 +176,7 @@ Spec: sections 5.2, 5.3 (rules 1–3), 6.1–6.2, 8, 13, 14 (Planners, Quotation
 **Goal:** a customer hires a planner who sees only that event; three vendors quote (one after a more-info question); the customer compares and accepts one.
 
 ### 3A – Planners
-1. [ ] `V6__planners.sql`
+1. [ ] `V7__planners.sql`
 2. [ ] `PUT /planners/me`; `GET /planners?district=&category=&maxFee=` (verified only); `POST /admin/planners/{id}/verify`
 3. [ ] `POST /events/{id}/planner-requests` (1–5 planners, owner only)
 4. [ ] `GET /planner-requests/inbox` — **anonymised** DTO (category, district, date, budget range, guest count; no customer name/phone) until ACCEPTED (rule 2)
@@ -183,12 +186,12 @@ Spec: sections 5.2, 5.3 (rules 1–3), 6.1–6.2, 8, 13, 14 (Planners, Quotation
 8. [ ] Extend `EventAccessService` with assigned planner; add `assertCustomerApproval` helper for owner-only actions (rule 1)
 
 ### 3B – Documents & audit
-9. [ ] `V7__documents_audit.sql`
+9. [ ] `V8__documents_audit.sql`
 10. [ ] `documents`: `POST /documents` (multipart; allow PDF/JPEG/PNG, max 10 MB, random storage name under `UPLOAD_DIR`), `GET /documents/{id}` (only parties of the linked event/request)
 11. [ ] `common/AuditService.record(action, entityType, entityId, details)`; call it on planner accept and quotation accept/reject
 
 ### 3C – Quotations
-12. [ ] `V8__quotations.sql`
+12. [ ] `V9__quotations.sql`
 13. [ ] `POST /events/{id}/quotation-requests` (owner/planner; vendorIds[], serviceCategory, details) → SENT
 14. [ ] `GET /quotation-requests/inbox` (vendor) — only the event fields a vendor needs
 15. [ ] `POST /quotation-requests/{id}/messages` — vendor question sets MORE_INFO_REQUIRED; owner/planner answer sets back to SENT
@@ -221,7 +224,7 @@ Spec: sections 5.3 (rules 4, 5, 10), 6.1 steps 8–10, 13, 14 (Bookings, Payment
 **Goal:** the full flow works end to end **without AI**, deployed on staging. This is the interim demo and the fallback submission if later phases slip.
 
 ### 4A – Bookings
-1. [ ] `V9__bookings_payments.sql`
+1. [ ] `V10__bookings_payments.sql`
 2. [ ] `POST /bookings` (owner, from ACCEPTED quotation) — one transaction: insert/lock `vendor_availability` row for (vendor, date); if HELD/BOOKED → 409; set HELD with `hold_expires_at = now + 48h`; booking HELD. Unique constraint is the final guard against races
 3. [ ] `POST /bookings/{id}/confirm` (owner) → CONFIRMED, availability BOOKED; first confirmed booking moves event PLANNING→CONFIRMED only if that is the agreed rule (record in decisions)
 4. [ ] `GET /events/{id}/bookings`, `GET /vendors/me/bookings`
@@ -237,7 +240,7 @@ Spec: sections 5.3 (rules 4, 5, 10), 6.1 steps 8–10, 13, 14 (Bookings, Payment
 12. [ ] Audit: payment recorded / marked paid
 
 ### 4C – Dashboard & notifications
-13. [ ] `V10__notifications.sql`
+13. [ ] `V11__notifications.sql`
 14. [ ] `GET /events/{id}/dashboard` — progress % (done tasks + confirmed bookings vs needed vendor categories), upcoming tasks (14 days), alerts (overdue tasks/payments, expiring holds), budget planned vs actual, bookings summary
 15. [ ] `NotificationService` (in-app) on: new planner/quotation request, quote received, more-info question, booking confirmed, payment due; `GET /notifications`, `POST /notifications/{id}/read`
 16. [ ] Email via SMTP (Mailpit container in Docker Compose for dev) for the same events
@@ -277,7 +280,7 @@ Spec: sections 15, 14 (AI proxy), 5.3 rule 8. Branches: `feature/ai-extract`, `f
 6. [ ] `POST /plan-event` — start from template percentages; LLM may adjust with reasons; dates computed in code, not by the LLM
 
 ### Backend `ai` module
-7. [ ] `V11__ai_suggestions.sql`
+7. [ ] `V12__ai_suggestions.sql`
 8. [ ] `AiClient` (RestClient, `AI_SERVICE_URL`, `AI_INTERNAL_KEY`, 20 s timeout); every call stores `ai_suggestions` (input summary without personal data, output, latency, valid)
 9. [ ] `POST /ai/quotations/{id}/extract` — returns draft JSON; nothing saved to the quotation
 10. [ ] `GET /ai/events/{id}/vendor-recommendations?category=` — backend pre-filters candidates (category, verified, available, price ≤ budget × 1.2), sends only non-personal fields
@@ -302,7 +305,7 @@ Spec: sections 15, 14 (AI proxy), 5.3 rule 8. Branches: `feature/ai-extract`, `f
 Spec: sections 5.3 (rules 6, 7), 6.3, 15.4, 14 (Cancellation, Reviews). Branches: `feature/cancellations`, `feature/reviews`, `feature/dj-party`.
 
 ### Cancellations
-1. [ ] `V12__cancellations.sql`
+1. [ ] `V13__cancellations.sql`
 2. [ ] `POST /events/{id}/cancellation` (owner → APPROVED directly; planner → REQUESTED, needs owner `POST /cancellations/{id}/approve`)
 3. [ ] On approval: one `cancellation_line` per HELD/CONFIRMED booking with amount paid and vendor's cancellation terms
 4. [ ] `POST /cancellation-lines/{id}/vendor-charge` (vendor), refund = paid − charge (never negative)
@@ -313,14 +316,14 @@ Spec: sections 5.3 (rules 6, 7), 6.3, 15.4, 14 (Cancellation, Reviews). Branches
 7. [ ] AI `POST /missing-info` (rules per category first; LLM only phrases questions); backend `POST /ai/quotation-requests/{id}/missing-info`; shown as suggestions in the request form and vendor Q&A
 
 ### Reviews
-8. [ ] `V13__reviews.sql`
+8. [ ] `V14__reviews.sql`
 9. [ ] `POST /bookings/{id}/review`, `POST /events/{id}/planner-review` (5 criteria) — only owner, only COMPLETED, one per booking/target
 10. [ ] `POST /reviews/{id}/response` (target, once, cannot delete), `POST /reviews/{id}/report`; admin moderation
 11. [ ] Update `rating_avg` / `rating_count` on profiles; show reviews on `/vendors/[id]`
 12. [ ] Event → COMPLETED action (owner, after event date) and booking COMPLETED
 
 ### Second category
-13. [ ] `V14__seed_dj_party_template.sql` with modules incl. `registration`
+13. [ ] `V15__seed_dj_party_template.sql` with modules incl. `registration`
 14. [ ] Simple registration module (attendee name, count, ticket type) behind the template module flag — no changes to event-engine core code
 
 ### Optional

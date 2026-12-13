@@ -25,6 +25,15 @@ public class UserService {
         return userRepository.save(new User(normalised, phone, passwordHash, fullName, role));
     }
 
+    @Transactional
+    public User createWithGoogle(String email, String googleSub, String fullName, Role role) {
+        return userRepository.save(User.withGoogle(normalise(email), googleSub, fullName, role));
+    }
+
+    public Optional<User> findByGoogleSub(String googleSub) {
+        return userRepository.findByGoogleSub(googleSub);
+    }
+
     public Optional<User> findByEmail(String email) {
         return userRepository.findByEmail(normalise(email));
     }

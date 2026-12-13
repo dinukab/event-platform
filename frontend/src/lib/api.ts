@@ -7,6 +7,7 @@ export class ApiError extends Error {
     public status: number,
     message: string,
     public fieldErrors: Record<string, string> = {},
+    public code?: string,
   ) {
     super(message);
   }
@@ -51,7 +52,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   if (!res.ok) {
     const error = await res.json().catch(() => null);
-    throw new ApiError(res.status, error?.message ?? `API error ${res.status}`, error?.fieldErrors);
+    throw new ApiError(res.status, error?.message ?? `API error ${res.status}`, error?.fieldErrors, error?.error);
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }

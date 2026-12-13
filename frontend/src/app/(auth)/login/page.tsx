@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { FormField } from "@/components/auth/form-field";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { useAuth } from "@/components/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -55,6 +56,9 @@ export default function LoginPage() {
             No account? <Link href="/register" className="underline">Register</Link>
           </p>
         </form>
+        <div className="mt-4">
+          <GoogleSignIn />
+        </div>
       </CardContent>
     </Card>
   );

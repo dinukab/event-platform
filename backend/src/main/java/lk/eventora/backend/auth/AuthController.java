@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lk.eventora.backend.auth.dto.AuthResponse;
+import lk.eventora.backend.auth.dto.GoogleLoginRequest;
 import lk.eventora.backend.auth.dto.LoginRequest;
 import lk.eventora.backend.auth.dto.RefreshRequest;
 import lk.eventora.backend.auth.dto.RegisterRequest;
@@ -37,6 +38,12 @@ class AuthController {
     @PostMapping("/login")
     AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @Operation(summary = "Log in or register with a Google ID token")
+    @PostMapping("/google")
+    AuthResponse google(@Valid @RequestBody GoogleLoginRequest request) {
+        return authService.google(request);
     }
 
     @Operation(summary = "Get a new access token")

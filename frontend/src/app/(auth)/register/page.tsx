@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FormField } from "@/components/auth/form-field";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { useAuth } from "@/components/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +25,7 @@ const fields = ["fullName", "email", "phone", "password", "role"] as const;
 export default function RegisterPage() {
   const { register: createAccount } = useAuth();
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -33,6 +35,8 @@ export default function RegisterPage() {
     resolver: zodResolver(schema),
     defaultValues: { fullName: "", email: "", phone: "", password: "", role: "CUSTOMER" },
   });
+
+  const role = useWatch({ control, name: "role" });
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -85,6 +89,9 @@ export default function RegisterPage() {
             Already registered? <Link href="/login" className="underline">Log in</Link>
           </p>
         </form>
+        <div className="mt-4">
+          <GoogleSignIn role={role} />
+        </div>
       </CardContent>
     </Card>
   );

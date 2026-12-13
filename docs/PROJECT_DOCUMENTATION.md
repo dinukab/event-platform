@@ -423,6 +423,7 @@ Pagination: `?page=0&size=20&sort=createdAt,desc` → `{ content, page, size, to
 | Auth | POST `/auth/register` | public | body: fullName, email, phone, password, role (CUSTOMER/PLANNER/VENDOR) |
 | | POST `/auth/login` | public | returns accessToken (15 min), refreshToken (7 days), user |
 | | POST `/auth/refresh` | public | new access token |
+| | POST `/auth/google` | public | body: credential (Google ID token), role (new accounts only) |
 | | GET `/me` | any | current user + roles |
 | Templates | GET `/templates`, GET `/templates/{category}` | any | |
 | | POST/PUT `/admin/templates` | admin | |
@@ -633,9 +634,9 @@ Definition of done for any feature: migration + API + UI + tests + Swagger visib
 
 | App | Variable |
 |---|---|
-| backend | `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `JWT_ACCESS_MINUTES=15`, `JWT_REFRESH_DAYS=7`, `AI_SERVICE_URL`, `AI_INTERNAL_KEY`, `UPLOAD_DIR`, `CORS_ORIGINS`; dev profile only: `ADMIN_EMAIL`, `ADMIN_PASSWORD` |
+| backend | `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `JWT_ACCESS_MINUTES=15`, `JWT_REFRESH_DAYS=7`, `AI_SERVICE_URL`, `AI_INTERNAL_KEY`, `UPLOAD_DIR`, `CORS_ORIGINS`, `GOOGLE_CLIENT_ID`; dev profile only: `ADMIN_EMAIL`, `ADMIN_PASSWORD` |
 | ai-service | `GEMINI_API_KEY`, `LLM_MODEL`, `INTERNAL_API_KEY` |
-| frontend | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_AI_URL` (dev only) |
+| frontend | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_AI_URL` (dev only), `NEXT_PUBLIC_GOOGLE_CLIENT_ID` |
 
 ### Staging (from Phase 4)
 
@@ -763,6 +764,7 @@ Sprints are 2 weeks, starting Monday 14 Dec 2026. Adjust dates to faculty milest
 Done:
 - Phase 0 code: three apps run locally, CORS, environment variables with `.env.example` files, CI workflow (not yet run on GitHub).
 - Phase 1: register / login / refresh / `/me` with JWT, role protection, standard error format, dev admin seeder, frontend auth pages and per-role dashboards, backend integration tests.
+- Google sign-in for login and register (needs a Google OAuth client id to work).
 
 Open:
 - First CI run; Figma wireframes; interviews and sample quotations; ERD (`docs/erd.png`); requirements summary.

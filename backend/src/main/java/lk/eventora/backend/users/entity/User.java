@@ -29,8 +29,12 @@ public class User extends BaseEntity {
 
     private String phone;
 
-    @Column(nullable = false)
+    /** Null for accounts that sign in with Google only. */
     private String passwordHash;
+
+    /** Google's permanent id for the account (the "sub" claim). */
+    @Column(unique = true)
+    private String googleSub;
 
     @Column(nullable = false)
     private String fullName;
@@ -51,6 +55,12 @@ public class User extends BaseEntity {
         this.passwordHash = passwordHash;
         this.fullName = fullName;
         this.roles.add(role);
+    }
+
+    public static User withGoogle(String email, String googleSub, String fullName, Role role) {
+        User user = new User(email, null, null, fullName, role);
+        user.googleSub = googleSub;
+        return user;
     }
 
     public boolean isActive() {

@@ -49,6 +49,8 @@ export function useAuth() {
       password: string;
       role: Role;
     }) => start(await apiPost<AuthResponse>("/auth/register", input)),
+    loginWithGoogle: async (credential: string, role?: Role) =>
+      start(await apiPost<AuthResponse>("/auth/google", { credential, role })),
     logout: () => {
       clearTokens();
       queryClient.clear();
